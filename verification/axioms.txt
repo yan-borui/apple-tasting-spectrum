@@ -1,0 +1,40 @@
+Tasting.arbitrary_potential_bound : Tasting.ArbitraryPotential
+Tasting.arbitrary_rate {X H : Type} (P : X → Set H) (T r D : ℕ) (hr : 1 ≤ r) (hd : 1 ≤ D)
+  (hs : Tasting.Arbitrary.Sparse P T r D) :
+  ∃ A,
+    ∀ (x : ℕ → X) (h : H),
+      have y := fun t => Tasting.Arbitrary.label P h (x t);
+      (∃ p, Tasting.Plays A x y p T) ∧
+        ∀ (p : ℕ → Bool),
+          Tasting.Plays A x y p T → ↑(Tasting.mistakes y p T) ≤ (12 * ↑r + 10) * √(↑T * Real.log (1 + ↑D))
+Tasting.square_spectrum (g : ℕ → ℝ) (mon : ∃ N, ∀ i ≥ N, ∀ j ≥ i, g i ≤ g j) (ge : ∃ N, ∀ t ≥ N, 1 ≤ g t)
+  (bound : ∃ A, 0 < A ∧ ∃ N, ∀ t ≥ N, g t ≤ A * Real.log ↑t) (growth : ∃ b, 0 < b ∧ ∃ N, ∀ t ≥ N, g (t ^ 2) ≤ b * g t) :
+  Tasting.Realizes g
+Tasting.Sparse.square_capacity {X H : Type} [DecidableEq H] {P : X → Finset H} {T r D w : ℕ}
+  (sparse : Tasting.Sparse P T r D) (A : Finset H) (S : Finset X) (hs : S.card ≤ T) (square : A.card = S.card)
+  (pos : 0 < A.card) (weight : ∀ h ∈ A, w ≤ {x ∈ S | h ∈ P x}.card) : w ≤ r + D
+Tasting.bounded_columns_lower (T D : ℕ) (wide : 128 ≤ Real.log ↑D) (le : D ≤ T) (large : 8 * 24 ^ 8 ≤ T) :
+  ∃ P,
+    (∀ (z : ℕ), (P z).card ≤ D) ∧
+      (∀ (r : ℕ), Tasting.Sparse P T r D) ∧
+        ∀ (A : Tasting.Strategy ℕ),
+          ∃ x h p,
+            Tasting.Plays A x (fun t => Tasting.label P h (x t)) p T ∧
+              √(↑T * (Real.log ↑D / 128)) ≤ 20 * ↑(Tasting.mistakes (fun t => Tasting.label P h (x t)) p T)
+'Tasting.potential_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tasting.rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tasting.arbitrary_potential_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tasting.arbitrary_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tasting.block_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tasting.finiteBlocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tasting.block_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tasting.spectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tasting.logarithmic_spectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tasting.square_iff_tenth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tasting.square_spectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tasting.loglog_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tasting.log_power_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tasting.log_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tasting.Sparse.rectangle_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tasting.Sparse.square_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tasting.bounded_columns_lower' depends on axioms: [propext, Classical.choice, Quot.sound]

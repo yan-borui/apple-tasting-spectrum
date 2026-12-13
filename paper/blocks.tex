@@ -1,0 +1,147 @@
+\section{Construction of the finite blocks}\label{app_blocks}
+
+We prove Lemma~\ref{lem_blocks}. The choice of $L$ balances two
+requirements. Cycling through the columns for $N$ rounds gives each
+row of weight $w$ at least $\lfloor N/L\rfloor w$ positive rounds.
+We also need a row that avoids any given $m$ columns. With $L$ close
+to $tw/u$, the first quantity is of order $t$, while the exponent
+$8mw/L$ in our bound on the chance of avoidance is of order $u$.
+We enforce the column cap as we fill the rows, which lets us handle
+even constant $u$.
+
+\paragraph{Sizes and rounding.}
+Take $N\ge 8\cdot 24^8$ and $1\le u\le (\log N)/128$. Recall that
+\[
+ \begin{aligned}
+ t&=\sqrt{Nu}, & m&=\lfloor t/8\rfloor,\\
+ w&=\lceil e^{16u}\rceil, & L&=\lfloor tw/u\rfloor.
+ \end{aligned}
+\]
+Since $N\ge e^{64u}\ge (32u)^2$, we have $t\ge16u$.
+Also $u^4\le e^{4u}\le N$ and $16u\le e^{16u}\le w\le e^{17u}$.
+Rounding down a number at least two preserves at least half its value,
+so
+\[
+ \frac{t}{16}\le m\le\frac{t}{8},\qquad
+ \frac{tw}{2u}\le L\le\frac{tw}{u}.
+\]
+In particular $L\ge8w$ and $L\ge8m$. We have $w^2\le e^{34u}\le N$,
+so $w\le t$ and $L\le t^2/u=N$. Hence
+\[
+ \lfloor N/L\rfloor w\ge\frac{Nw}{2L}
+ \ge\frac{Nu}{2t}=\frac{t}{2}\ge m.
+\]
+The remaining size bounds follow from $t\le16m\le20m$ and
+$1+2w\le 3e^{17u}\le e^{20u}$.
+
+\paragraph{Filling a row without repeating a pair.}
+After filling $j<L$ rows with $w$ ones each, let $F$ be the columns
+containing fewer than $2w$ ones. At most $jw/(2w)$ columns have reached
+capacity, so $|F|\ge L/2$. We select $w$ distinct columns of $F$ in
+sequence. At each draw exclude every column already selected for the
+current row. Also exclude any column that occurred together with a
+selected column in a previous row. Choose uniformly from the remaining
+columns. The resulting support $U$ preserves the column cap and cannot
+contain a pair that appeared together in an earlier row.
+
+Each selected column occurred in at most $2w$ previous rows, each of size
+$w$. Thus at most $w+2w^3$ columns are excluded at any draw. Uniformly in
+the allowed range of $u$ we have
+\[
+ \frac{w^3}{L}\le 2w^2\sqrt{u/N}
+ \le 2 N^{34/128-1/2}\sqrt{(\log N)/128}=o(1).
+\]
+Taking the absolute threshold on $N$ sufficiently large leaves at least
+$L/4$ choices at every draw, regardless of the past.
+
+For any query set $Q$ of size $m$, each draw hits $Q$ with conditional
+probability at most $4m/L\le1/2$. The row therefore satisfies
+\[
+ \Pr(U\cap Q=\varnothing)\ge(1-4m/L)^w
+ \ge e^{-8mw/L}=:\pi,
+\]
+using $\log(1-x)\ge-2x$ for $0\le x\le1/2$. For $s$ prescribed positions
+in the row, assign them injectively to draw times. Each assignment has
+probability at most $(4/L)^s$, by successive conditioning. There are at
+most $w^s$ assignments. Thus for any set $S$ of $s$ positions,
+\[
+ \Pr(S\subseteq U)\le\rho^s,\qquad \rho=4w/L .
+\]
+Both estimates hold conditional on any legal history of previous rows.
+The distribution on completed rows need not be uniform.
+
+\paragraph{Choosing the rows by conditional averaging.}
+We assign nonnegative weights to two families of events. The first
+tracks query sets that meet every row. The second tracks sets of
+prescribed ones in small rectangles.
+
+For every $Q$ of size $m$, assign weight $(1-\pi)^{L-j}$ if each of
+the first $j$ rows meets $Q$, and zero otherwise. Its average weight
+after the next row is at most its present weight, since the probability
+of meeting $Q$ is at most $1-\pi$.
+
+For every pair of row and column sets $A,B$ of sizes $a,b\ge1$ with
+$b^{10}\le N$, put $k=8(a+b)$. For each $k$-element subset
+$E\subseteq A\times B$, assign zero weight if a position of $E$
+already contains a zero. Otherwise assign weight $\rho^{r}$, where $r$
+counts the positions of $E$ in unfilled rows. If the current weight is
+positive and the next row contains $s$ prescribed positions, the new
+weight is $\rho^{r-s}$ with probability at most $\rho^s$
+and zero elsewhere. A zero weight stays zero. Thus this weight also
+cannot increase on average.
+
+The sum of these weights cannot increase on average, so some legal
+choice of the next row keeps the sum from increasing. After all $L$
+choices, each weight is zero or one. It remains to show that their
+initial sum is less than one. We use $\binom{n}{k}\le(3n/k)^k$ for
+$1\le k\le n$, which follows by bounding the $k$th term of
+$(1+k/n)^n$ by $e^k$.
+
+\paragraph{Weight of the query sets.}
+We have $8mw/L\le2u$ and $3L/m\le48w/u\le e^{23u}$.
+The choice of $w$ makes $L\pi$ large enough to cover all query sets.
+Indeed,
+\[
+ \begin{aligned}
+ m\log(3L/m)+2 &\le (23/8)tu+2\le5tu,\\
+ L\pi &\ge \frac{t}{2u}e^{14u}\ge5tu,
+ \end{aligned}
+\]
+where $t\ge16$ and $e^{14u}\ge(7u)^2$. The total initial weight is
+therefore at most
+\[
+ \begin{aligned}
+ \binom{L}{m}(1-\pi)^L
+ &\le \exp\bigl(m\log(3L/m)-L\pi\bigr)\\
+ &\le e^{-2}<\tfrac12.
+ \end{aligned}
+\]
+
+\paragraph{Weight of the prescribed positions.}
+For fixed $a,b$, there are no such subsets when $k>ab$. Otherwise
+$k\ge a$ gives the bound
+\[
+ \begin{aligned}
+ \binom{L}{a}\binom{L}{b}\binom{ab}{k}\rho^k
+ &\le L^{a+b}(3b\rho)^k\\
+ &=\bigl[L(3b\rho)^8\bigr]^{a+b}.
+ \end{aligned}
+\]
+The bracket is small uniformly in $b$. Using $\rho\le8u/t$,
+$L\le N$, $b^8\le N$ and $u^4\le N$ gives
+\[
+ \begin{aligned}
+ L(3b\rho)^8
+ &\le N(24bu/t)^8\\
+ &=\frac{24^8 b^8u^4}{N^3}
+ \le\frac{24^8}{N}\le\frac18.
+ \end{aligned}
+\]
+Summing over $a,b$ costs at most
+$(\sum_{i=1}^{L}8^{-i})^2<1/4$. The initial sum of both families is
+strictly below one, so all final weights vanish. Every set of at most
+$m$ columns extends to an $m$-element set and hence has a row disjoint
+from it. Every rectangle violating $e(A,B)\le8(a+b)$ would contain a
+prescribed set of $k$ ones. Empty rectangles satisfy the bound directly.
+This proves the lemma. The construction may enumerate exponentially
+many sets and makes no claim of computational efficiency.

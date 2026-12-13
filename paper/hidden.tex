@@ -1,0 +1,28 @@
+\begin{figure}[!hbp]
+\centering
+\begin{tikzpicture}[x=1.03cm,y=.55cm,font=\small]
+\foreach \j in {1,...,6}{
+ \node[ink] at (\j,1) {$x_\j$};
+ \pgfmathtruncatemacro{\positiveRow}{ceil(\j/2)}
+ \foreach \i in {0,1,2,3}{
+   \ifnum\i=\positiveRow\relax
+     \fill[teal] (\j-.46,-\i-.43) rectangle (\j+.46,-\i+.43);
+     \node[white] at (\j,-\i) {1};
+   \else
+     \fill[pale] (\j-.46,-\i-.43) rectangle (\j+.46,-\i+.43);
+     \node[ink!75] at (\j,-\i) {0};
+   \fi
+ }
+}
+\foreach \i in {0,1,2,3}{\node[ink] at (.04,-\i) {$h_\i$};}
+\foreach \j in {1,4}{
+ \draw[rust,line width=.95pt,rounded corners=1.2pt] (\j-.49,.53) rectangle (\j+.49,-3.54);
+ \node[rust,font=\footnotesize\bfseries] at (\j,-4.08) {ask};
+}
+\draw[ink,thick,rounded corners=1pt] (4.49,-2.49) rectangle (6.51,-3.51);
+\draw[ink,thin] (6.55,-3) -- (6.85,-3);
+\node[ink,anchor=west,font=\footnotesize] at (6.82,-3) {missed};
+\end{tikzpicture}
+\caption{Two possible targets give identical feedback. A learner asks at $x_1,x_4$ and predicts zero elsewhere. Rows $h_0$ and $h_3$ both return two zeros. Under $h_3$, the learner also misses the two positives. Repeating each column magnifies the cost of leaving a row untested.}
+\label{fig_hidden}
+\end{figure}

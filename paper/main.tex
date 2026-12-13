@@ -1,0 +1,416 @@
+\documentclass[12pt,pmlr]{jmlr}
+\jmlrproceedings{Preprint}{Preprint}
+\jmlrpages{}
+\jmlryear{2026}
+\jmlrworkshop{Version 1.0.0 \quad 13 December 2026}
+\usepackage{times}
+\usepackage{microtype,booktabs,mathtools}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ink}{HTML}{18334B}
+\definecolor{teal}{HTML}{006F73}
+\definecolor{rust}{HTML}{A54415}
+\definecolor{mist}{HTML}{E4F2F1}
+\definecolor{sand}{HTML}{FBE9D9}
+\definecolor{pale}{HTML}{EDF1F5}
+\newcommand{\E}{\mathbb E}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\XX}{\mathcal X}
+\newcommand{\R}{\mathbb R}
+% Give each statement its own link target in the JMLR theorem environments.
+\newcommand{\statementlabel}[1]{\phantomsection\label{#1}}
+
+\title{A Continuum of Mistake Bounds for~Deterministic~Apple~Tasting}
+\author{\Name{Borui Yan}\hfill{\small\normalfont\href{https://github.com/yan-borui}{github.com/yan-borui}}}
+\hypersetup{
+  pdftitle={A Continuum of Mistake Bounds for Deterministic Apple Tasting},
+  pdfauthor={Borui Yan},
+  pdfkeywords={online learning, partial feedback, apple tasting, mistake bounds}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In apple tasting a learner sees the label only when it predicts one. Which deterministic mistake bounds between $\sqrt T$ and $\sqrt{T\log T}$ can a fixed class attain? For every eventually nondecreasing $g$ with $1\le g(T)\le C\log T$ and $g(T^2)\le Cg(T)$ for all large $T$, we construct a fixed countable class $\HH_g$ with optimal realizable mistake bound $\Theta(\sqrt{Tg(T)})$ at every large horizon. This includes $\sqrt{T\log\log T}$, as asked by Chase and Mehalel. All these classes have identical Apple Littlestone dimensions at every width and randomized rate $\Theta(\sqrt T)$. Their Littlestone dimension is two, the minimum for rates strictly above $\sqrt T$. Our analysis assigns positive entries of a prediction matrix to rows or columns after play ends. The learner uses the capacity bounds without seeing the assignment. We also construct a class that oscillates between the endpoints and give tight bounds for finitely many experts.
+\end{abstract}
+
+\begin{keywords}
+online learning, partial feedback, apple tasting, mistake bounds
+\end{keywords}
+
+\section{Introduction}
+
+Inspecting a bad item costs a mistake. Passing over a good one also costs a mistake, but the learner never finds out. In Figure~\ref{fig_hidden}, two targets explain the observations. Repetition makes an undetected error expensive, while inspecting every distinct item can cost the entire horizon.
+
+\input{hidden}
+
+This is the realizable apple tasting problem of \citet{helmbold}. For a fixed class of possible labelings, randomized learners have only three broad regimes, bounded, square root and linear \citep{raman}. For deterministic learners, \citet{chase} isolated an interval between $\sqrt T$ and $\sqrt{T\log T}$ and attained both endpoints. In Section~4 of their paper they asked whether a fixed class can attain intermediate rates, specifically $\sqrt{T\log\log T}$. The word \emph{fixed} matters. An example chosen afresh for each horizon can hide a harder example that an adversary could use much earlier.
+
+We exhibit a continuum of rates in this interval. In each of these classes, two distinct positive inputs identify the target. With full feedback, two mistakes suffice. With randomized apple tasting, the same square-root rate holds throughout. Even the full sequence of Apple Littlestone dimensions used to analyze randomization can be identical, while the deterministic rates differ by an unbounded factor. For rates strictly above the square-root order, the hard examples alone already have this common dimension profile. One fixed class can even move back and forth between the two endpoints infinitely often.
+
+The proof separates two tasks. At a given horizon we need a matrix in which a few inspections leave all the positives of some row hidden. At much shorter horizons the same matrix must be easy on \emph{every} short sequence. We give a local sparsity condition that suffices for the second task and construct matrices that meet both demands. We also determine the mistake bound when the number of experts is just above $\sqrt T$, answering a second question of \citet{chase}. Together the matrix and expert lower bounds show that the dependence on column capacity in our local bound is sharp.
+
+\section{Problem and results}\label{sec_model}
+
+Let $\HH$ be a nonempty set of binary functions on $\XX$. A target $h_\star\in\HH$ labels every round. At time $t$ the learner sees $x_t\in\XX$, predicts $p_t\in\{0,1\}$ and incurs loss $\mathbf 1\{p_t\ne h_\star(x_t)\}$. It observes $h_\star(x_t)$ if $p_t=1$ (a \emph{taste}) and receives an empty symbol otherwise. It sees no other loss signal. Inputs may repeat. The learner knows $\HH$ and the horizon $T$, but sees inputs one at a time. Write
+\[
+ M_{\HH}(T)=\min_A \sup_{x_{1:T},h_\star}
+ \sum_{t=1}^T \mathbf 1\{p_t\ne h_\star(x_t)\}
+\]
+for deterministic strategies $A$ using this information. For a deterministic strategy, an adaptively chosen realizable play produces some fixed input sequence and target in this supremum. For strategies with private randomization, define
+\[
+ R_{\HH}(T)=\inf_A\sup_{x_{1:T},h_\star}
+ \E_A\sum_{t=1}^T \mathbf 1\{p_t\ne h_\star(x_t)\}.
+\]
+Here the target and input sequence are fixed before the learner's random choices. All logarithms are natural.
+
+\filbreak
+\begin{samepage}
+\begin{theorem}[Attainable rates]\statementlabel{thm_spectrum}
+Let $g\colon\mathbb N\to\R$ be eventually nondecreasing. Suppose that, for all sufficiently large $T$,
+\[
+ 1\le g(T)\le C\log T,\qquad g(T^2)\le Cg(T)
+\]
+for some constant $C$. There is one countable class on a countable domain such that
+\[
+ M_{\HH}(T)=\Theta\bigl(\sqrt{Tg(T)}\bigr),
+ \qquad R_{\HH}(T)=\Theta(\sqrt T).
+\]
+The constants may depend on $g$. All these classes can be chosen with Littlestone dimension two and the same Apple Littlestone dimensions at every width.
+\end{theorem}
+\end{samepage}
+
+The estimates hold at every sufficiently large horizon. They include $g(T)=\log\log T$ and $g(T)=(\log T)^\alpha$ for every $\alpha\in[0,1]$, with arbitrary definitions at small $T$. Thus the gain from randomization ranges over a continuum of orders, even at fixed dimension. Dimension two is minimal for any rate strictly above $\sqrt T$. A class of Littlestone dimension one admits a deterministic learner with at most $1+2\sqrt T$ mistakes \citep[Theorem~19]{raman}. Dimension zero is trivial.
+
+\begin{theorem}[Oscillation]\statementlabel{thm_osc}
+There is one countable class of Littlestone dimension two with the same Apple Littlestone dimensions as above and $R_{\HH}(T)=\Theta(\sqrt T)$ for which $M_{\HH}(T)$ is of order $\sqrt T$ along one unbounded sequence of horizons and of order $\sqrt{T\log T}$ along another.
+\end{theorem}
+
+Theorem~\ref{thm_spectrum} gives a sufficient condition for realizability of a rate. Theorem~\ref{thm_osc} rules out a characterization using only nondecreasing multipliers up to constant factors. Section~\ref{sec_experts} gives the finite-expert bound and uses it to prove sharpness of the local bound.
+
+\section{Learning from a local allocation}\label{sec_upper}
+
+Represent $\HH$ by a matrix with rows $h$ and columns $x$. An incidence is a positive entry $(h,x)$. Write $P(x)=\{h:h(x)=1\}$. A column may have infinitely many positive rows. Repeated identical rows may be indexed separately.
+
+\begin{definition}[Local allocation]\statementlabel{def_alloc}
+A matrix admits a $(T,r,D)$ allocation if for each set $S$ of at most $T$ distinct columns one can assign every incidence on $S$ to its row or its column, with at most $r$ incidences assigned to each row and at most $D$ to each column.
+\end{definition}
+
+\input{allocation}
+
+\filbreak
+\begin{samepage}
+As Figure~\ref{fig_allocation} illustrates, a large degree at one endpoint can be paid for at the other. The assignment may depend on the entire set $S$. In particular, a decision made for an incidence in one assignment need not persist when $S$ grows. The learner is given the bounds $r,D$, and never computes an assignment.
+
+\begin{theorem}[Local mistake bound]\statementlabel{thm_local}
+Suppose a $(T,r,D)$ allocation exists, with $T,r,D$ positive integers. For each positive integer $K$ a deterministic learner has false positive and false negative counts satisfying
+\[
+\begin{aligned}
+ K\,\mathrm{FP}&\le4T,\\
+ \mathrm{FN}&\le(r+1)K+\lceil4rK\log(1+D)\rceil .
+\end{aligned}
+\]
+In particular $M_{\HH}(T)=O_r(\sqrt{T\log(1+D)})$.
+\end{theorem}
+\end{samepage}
+
+\paragraph{Prediction rule.}
+Keep the rows consistent with all tasted labels and call them live. Reuse a known label without updating. A \emph{skip} is a prediction of zero on a column of unknown label. For each live row, let $a_h$ count past skips where that row predicts one. Put
+\[
+ \eta=\frac{1}{4rK},\quad
+ \psi_h=\bigl(\exp(\eta(a_h-(r+1)K))-1\bigr)_+,
+\]
+where $z_+=\max\{z,0\}$. On an unknown column $x$, taste if it has already been skipped $K$ times or if some set of at most $D$ live rows in $P(x)$ has total weight at least $D$. Otherwise skip. On tasting, store the label and remove inconsistent rows.
+
+Equivalently, test the sum of the $D$ largest weights, padding with zeros. Even for infinite $P(x)$, a maximum exists since $a_h$ takes only finitely many values. The delay of $(r+1)K$ allows for skips charged to the row. The weight test covers every possible set of rows charged to the column.
+
+\begin{proof}
+Fix a realized play and choose an allocation on its distinct columns. Let $b_h$ count only those skips counted by $a_h$ whose incidences were assigned to the column. Each column is skipped at most $K$ times. Hence
+\[
+ a_h-rK\le b_h\le a_h.
+\]
+Consider the potential $\Phi=\sum_{h\text{ live}}\phi_h$ with $\phi_h=\exp(\eta b_h)-1$. Each row with $b_h>0$ uses at least one incidence assigned to a visited column. There are at most $TD$ such rows, so the sum is finite. Initially $\Phi=0$. The bounds on $b_h$ give
+\[
+ \psi_h\le\phi_h,\qquad
+ 1+\phi_h\le e^{\eta(r+1)K}(1+\psi_h)\le2(1+\psi_h).
+\]
+On a skip, only the set $B$ of live rows charged to this column can increase $\Phi$. We have $|B|\le D$ and $\sum_{h\in B}\psi_h<D$ by the prediction rule. Since $e^\eta-1\le2\eta$, the increase is at most
+\[
+ (e^\eta-1)\sum_{h\in B}(1+\phi_h)
+ \le 8\eta D\le 2D/K.
+\]
+Tastes only remove rows. A false positive triggered by the weight test removes potential at least $D$, since every live row predicting one is removed. There are at most $2T/K$ such errors. Each remaining false positive uses $K$ previous skips of its own column, disjoint across these errors. This adds at most $T/K$, proving even $K\,\mathrm{FP}\le3T$.
+
+The target stays live. Its count $a_{h_\star}$ is exactly the number of false negatives so far. Once this reaches the stated bound its weight is at least $D$, forcing a taste on any unknown positive. Known labels incur no mistakes.
+
+Finally put $\ell=\log(1+D)$. For $\ell\le T$, take $K=\lceil\sqrt{T/\ell}\rceil\le 2\sqrt{T/\ell}$ and use $\ell\ge\log 2$. For $\ell>T$, use the trivial bound $T$.
+\end{proof}
+
+The same bounds hold if we test the sum over \emph{all} live rows in $P(x)$. Only finitely many weights are positive since $\psi_h\le\phi_h$. A skip still gives $\sum_{h\in B}\psi_h<D$, and a false positive due to the weight test still removes at least $D$ from $\Phi$. The original rule needs only a witness of size at most $D$ to trigger a taste.
+
+\section{Blocks that are hard at one scale}\label{sec_blocks}
+
+For row and column sets $A,B$ write $e(A,B)$ for their number of incidences. We build a finite block for horizon $N$ with parameter $u$. The learner must miss many positives or inspect many columns, even though every rectangle with few columns has bounded average degree.
+
+\begin{lemma}[Finite block]\statementlabel{lem_blocks}
+For every sufficiently large integer $N$ and every $1\le u\le(\log N)/128$, put
+\[
+\begin{aligned}
+ t&=\sqrt{Nu}, &m&=\lfloor t/8\rfloor,\\
+ w&=\lceil e^{16u}\rceil, &L&=\lfloor tw/u\rfloor .
+\end{aligned}
+\]
+There exists an $L$-by-$L$ binary matrix satisfying all of the following conditions.
+\begin{enumerate}
+ \item Each row has exactly $w$ ones and each column at most $2w$ ones. Two distinct rows share at most one positive column.
+ \item For every set of at most $m$ columns, some row is zero throughout that set.
+ \item For all $A,B$ with $|B|^{10}\le N$,
+ \begin{equation}\label{eq_rect}
+ e(A,B)\le 8(|A|+|B|).
+ \end{equation}
+\end{enumerate}
+All sizes are positive and $L\le N$, $m\le\lfloor N/L\rfloor w$, $t\le20m$ and $\log(1+2w)\le20u$.
+\end{lemma}
+
+\paragraph{Why these sizes work.}
+If we cycle through the columns for $N$ rounds, each row has on the order of $Nw/L\approx t$ positives. A sample of $m$ columns has expected overlap of order $mw/L$, proportional to $u$, with a uniform row of weight $w$. To leave a row hidden for every such sample, we use exponentially many columns in $u$ times the basic scale $t/u$. At the same time, a position in a row is occupied with probability only of order $w/L$.
+
+Independent rows would make a uniform degree bound difficult when $u$ stays constant. At the start of each row at least half the columns are below capacity. Draw uniformly from the available columns one at a time, excluding previous choices in this row and any column that would repeat a pair from an earlier row. This last restriction keeps the Littlestone dimension at two. Each chosen column occurs in at most $2w$ earlier rows of size $w$, so we exclude at most $w+2w^3$ columns. Since $w^3/L=O(w^2\sqrt{u/N})=o(1)$ uniformly in $u$, at least $L/4$ choices remain at every draw.
+
+Two estimates hold after any legal history. First, a row avoids any given $m$ columns with probability at least $\pi=e^{-8mw/L}\ge e^{-2u}$. Since $L\pi\ge m\log(3L/m)+2$, the probability that some such set meets every row is at most
+\[
+ \binom Lm (1-\pi)^L\le e^{-2}.
+\]
+Second, $s$ prescribed entries in the next row are all positive with probability at most $\rho^s$, where $\rho=4w/L$. For $a,b\ge1$, $b^{10}\le N$ and $k=8(a+b)\le ab$, the probability that some $a$-by-$b$ rectangle contains at least $k$ ones is at most
+\[
+ \binom La\binom Lb\binom{ab}k\rho^k
+ \le [L(3b\rho)^8]^{a+b},\qquad
+ L(3b\rho)^8\le 24^8/N\le 1/8.
+\]
+Summing over $a,b$ costs less than $1/4$. Thus both requirements hold simultaneously with positive probability. Appendix~\ref{app_blocks} gives the estimates with rounding and shows how to choose rows by conditional averaging.
+
+\paragraph{How the same block gives two guarantees.}
+For the lower bound, suppose an all-zero labeling is available on this block. Cycle through the columns for $N$ rounds and simulate a deterministic learner receiving zero at each taste. If it tastes at least $m$ times, retain the all-zero labeling. Otherwise choose a row avoiding all tasted columns. By induction the observations and predictions remain identical. Every positive is missed, giving at least $\lfloor N/L\rfloor w\ge m$ errors. The proof counts \emph{distinct} tasted columns only when choosing the row.
+
+For the upper bound, take any $S$ with $|S|^{10}\le N$. The incidences on $S$ have an allocation with capacities $8$ on both sides. Indeed, build a bipartite graph with incidences on the left and eight copies of each endpoint on the right. Each incidence is adjacent to all copies of both its endpoints. Any subset of incidences spans row and column sets $A,B$ with $B\subseteq S$. Its size is at most $e(A,B)$, hence at most the number of neighbors by \eqref{eq_rect}. A matching covering the left side exists by Hall's theorem \citep{hall}. Assign each incidence to its matched endpoint.
+
+\section{One class for all horizons}\label{sec_assembly}
+
+\subsection{Assembling the regular rates}
+
+For each integer $N$ from a sufficiently large $N_0$ onward, take a block from Lemma~\ref{lem_blocks} with
+\[
+ u_N=\min\{g(N),(\log N)/128\}.
+\]
+We have $u_N\ge1$ and $u_N\le g(N)\le\max\{1,128C\}u_N$. Choose $N_0$ in the range where all assumptions hold. Make all domain blocks disjoint and extend every row by zero outside its own block. Also include, for each $d\ge1$, a separate block on $d$ new columns with all rows of support size at most two. Take the union, including the zero row. Both the domain and the class are countable. These extra blocks will fix the Apple Littlestone dimensions and cost at most two incidences per row.
+
+At horizon $T\ge N_0$, using just the block $N=T$ gives
+\[
+ M_{\HH}(T)\ \ge\ \sqrt{Tu_T}/20
+ \ =\ \Omega\bigl(\sqrt{Tg(T)}\bigr).
+\]
+For the upper bound, take any set $S$ of at most $T$ columns. In every block with $N\ge T^{10}$ use the matching above on its part of $S$. In every smaller block from Lemma~\ref{lem_blocks} assign all incidences to columns. In each extra block assign every incidence to its row. Since positive supports are confined to their own blocks, this gives a $(T,8,D)$ allocation with
+\[
+ D=\max\bigl(\{8\}\cup\{2w_N:N_0\le N<T^{10}\}\bigr).
+\]
+Indeed $\log(1+2w_N)\le20u_N\le20g(T^{10})$ in the latter set. Four applications of the square condition give
+\[
+ g(T^{10})\le g(T^{16})\le C^4 g(T).
+\]
+Conversely, an upper bound on $g(T^{10})/g(T)$ bounds $g(T^2)/g(T)$ by eventual monotonicity. The power ten comes from the size of the rectangles in Lemma~\ref{lem_blocks}. This is the only step that needs regularity on powers. We obtain $\log(1+D)=O(g(T))$, so Theorem~\ref{thm_local} gives the deterministic upper bound.
+
+\subsection{Dimension and randomization}\label{sec_dimension}
+
+The following argument also applies when we retain only an infinite subsequence of the blocks from Lemma~\ref{lem_blocks}, keeping all the extra blocks.
+
+\paragraph{Two mistakes with full feedback.}
+No two distinct rows share two positive columns. This holds in the blocks of Lemma~\ref{lem_blocks} by construction, in the extra blocks by their support sizes and across blocks by disjointness. In full feedback, predict zero on new inputs and remember observed labels. After observing two distinct positives, use the unique consistent row. There are at most two mistakes, and the extra block on two columns forces two mistakes in the worst case. By the full-feedback characterization of \citet{littlestone}, the Littlestone dimension is exactly two.
+
+\paragraph{The entire sequence of dimensions.}
+An Apple Littlestone tree of width $k$ and depth $d$ is a complete binary instance tree cut off on each path at its $k$th one. A class shatters the tree if each root-to-leaf label sequence is realized on its path by some row. Write $\mathrm{AL}_k$ for the supremum of shattered depths \citep[Definitions~5--7]{raman}. For our classes,
+\[
+ \mathrm{AL}_1=\mathrm{AL}_2=\infty,\qquad
+ \mathrm{AL}_k=2\quad(k\ge3).
+\]
+Indeed, use the $d$ columns of the extra block in order, one per level. Each path for width two or one is realized by the row supported precisely on its positive columns. For $k\ge3$ a tree of depth at least three would contain a complete depth-three prefix, impossible at Littlestone dimension two. Depth two is attainable.
+
+When $g$ is unbounded, even the original blocks alone have this profile. For any $d$, take $d$ different blocks with $w_N\ge\max\{2,d\}$. Each has a column of degree at least $d$ by averaging. Use these columns in order along the all-zero path. After a first one at step $j$, at least $d$ rows remain in its block. Each has a second positive column private among those rows, by the pair restriction. Use $d-j$ of these private columns in order until the second one, reserving one row for the all-zero suffix. An unused block realizes the path of all zeros. This shatters a width-two tree of depth $d$. The extra blocks give a uniform construction even for bounded $g$.
+
+\paragraph{Randomized mistakes.}
+The first width with finite dimension is three. Theorem~9 of \citet{raman} gives $R_{\HH}(T)\le 2+2\sqrt{2T}$. There is also a direct strategy. Remember tasted labels and use the unique consistent row after observing two distinct positives. Until then taste each unknown input independently with probability $p=\min\{1,\sqrt{2/T}\}$. Expected false positives are at most $pT$. On unknown positives the expected number of skips is $(1-p)/p$ times the expected number of tastes, by conditioning on the past. There can be at most two such tastes. The total expected mistakes are therefore at most $pT+2(1-p)/p$.
+
+For the lower bound we use one fixed input sequence. Let $q=\lfloor\sqrt T\rfloor$ and pick a positive column in each of any $q$ distinct blocks from Lemma~\ref{lem_blocks}, each repeated $q$ times. Pad the sequence to $T$ with inputs from a fresh block. Choose the zero target with probability $1/2$, and otherwise a uniformly random one of $q$ rows, one positive on each selected column in its own block. For each fixed random seed simulate the zero path. If there are at least $q/2$ tastes, the zero target alone contributes $q/4$ expected errors or more. Otherwise at least half the selected columns are untouched. Under the corresponding targets the play is unchanged and all $q$ positives are missed, again contributing at least $q/4$. Average over seeds and then choose a worst target. Hence $R_{\HH}(T)=\Omega(\sqrt T)$.
+
+The deterministic upper bound $O(\sqrt{T\log T})$ holds for every such subsequence by the same allocation, using $u_N\le(\log N)/128$. This proves the envelope needed below and completes Theorem~\ref{thm_spectrum}.
+
+\subsection{An oscillating rate}
+
+\begingroup
+\renewcommand{\proofname}{Proof of Theorem~\ref{thm_osc}}
+\begin{proof}
+Use only blocks at scales $N_j$ with $u_{N_j}=(\log N_j)/128$. After choosing the first $j$ blocks, let $S_j$ be their total number of columns, excluding the separate blocks of support size at most two. Set
+\[
+ V_j=(N_j+S_j+1)^2,\qquad N_{j+1}>V_j^{10}.
+\]
+At $T=N_j$ the block lower bound matches the general $O(\sqrt{T\log T})$ upper bound. At $T=V_j$ learn the first $S_j$ columns by tasting each once and caching. Every remaining block allows an allocation with both capacities eight on any $V_j$ columns. This includes all the extra blocks, whose incidences are assigned to rows. Run Theorem~\ref{thm_local} on this subsequence with horizon $V_j$. A target from an early block has the zero labeling on the tail. This costs $O(\sqrt{V_j})$ mistakes including the first $S_j$ columns. The lower bound and dimension follow from Section~\ref{sec_dimension}.
+\end{proof}
+\endgroup
+
+There is a further consequence for this very same class. For each $0<\alpha<1$, put $f(t)=\sqrt{t(\log t)^\alpha}$. For large $j$, take the first $t_j$ between $V_j$ and $N_{j+1}$ with $M_{\HH}(t_j)\ge f(t_j)$. We have $t_j>V_j$. Extending a strategy by one prediction costs at most one error. Thus
+\[
+ f(t_j)\le M_{\HH}(t_j)<f(t_j-1)+1\le f(t_j)+1.
+\]
+The ratio tends to one along these horizons. This illustrates why matching bounds along a subsequence alone would tell us little about the rate of a fixed class.
+
+\section{Finitely many experts}\label{sec_experts}
+
+Here the learner sees $n$ binary votes before predicting each round. The feedback is unchanged. At least one expert is correct throughout, and the vote vectors are otherwise unrestricted. Write $E(n,T)$ for the optimal deterministic worst-case mistake count.
+
+This game is itself apple tasting on a fixed class. On $\{0,1\}^n$ take the $n$ coordinate projections as hypotheses. Every vote vector is an input, and the perfect expert is the target coordinate. Conversely, for any class of $n$ functions the learner can compute the vote vector on each input. Thus $E(n,T)$ equals the worst-case binary quantity $\mathrm{PM}^{\star}_n(T)$ of \citet[Appendix~I]{kosoy}.
+
+\begin{theorem}\statementlabel{thm_experts}
+For all $n\ge2$ and $T\ge1$, with absolute constants,
+\[
+ E(n,T)=\Theta\!\left(\min\left\{n-1,T,
+ \sqrt{T\log(1+n/\sqrt T)}\right\}\right).
+\]
+For $n=1$ the mistake bound is zero.
+\end{theorem}
+
+For example, $\lceil\sqrt T\log T\rceil$ experts give order $\sqrt{T\log\log T}$. More generally, when $n=\sqrt T f(T)$ with $f(T)\to\infty$ and $\log f(T)=o(\log T)$, the answer is of order $\sqrt{T\log f(T)}$. This covers the transition asked about by \citet[Section~4]{chase}. The proof retunes the weight and grouping arguments of their Lemmas~7 and~12. The relevant quantity is the logarithm of the number of experts \emph{per group}.
+
+\begin{proof}
+The bound $T$ is immediate. Keep the experts consistent with tasted labels. Predicting one whenever any survivor votes one makes no false negatives, and each false positive eliminates at least one expert. This proves the bound $n-1$.
+
+Put $F=1+n/\sqrt T$ and $z=\log F$. If $n\le\sqrt T$, then $z\ge n/(2\sqrt T)$, so $n\le\sqrt{2Tz}$. If $z>T$, then $T<\sqrt{Tz}$. In the remaining case take $\eta=\sqrt{z/T}\le1$. Give each expert initial weight one. Taste when the total weight of surviving positive votes reaches $F$, deleting inconsistent experts. On a prediction of zero multiply the weights of surviving positive votes by $e^\eta$. Each such increase in total weight is at most $F(e^\eta-1)$ and each false positive removes at least $F$. Hence
+\[
+ \mathrm{FP}\le n/F+T(e^\eta-1)\le\sqrt T+2\sqrt{Tz}.
+\]
+After $\lceil z/\eta\rceil$ false negatives a perfect expert has weight at least $F$, so no further false negatives occur. Since $z\ge\log2$, this gives the desired upper bound.
+
+For a first lower bound put $q=\min\{n-1,\lfloor\sqrt T\rfloor\}$. Use $q$ groups of $q$ rounds with one expert positive just on each group, plus a zero expert. Pad with zeros and duplicate experts as needed. On the zero path the learner either tastes at least $q$ times or entirely misses some group. Choosing the corresponding target gives $q$ errors. This suffices for $n\le100\sqrt T$ or $T<100$, since in the former case the minimum is at most $\min\{n-1,100\sqrt T\}$ and in the latter it is at most $T$.
+
+Otherwise write $f=n/\sqrt T>100$, $s=\min\{T,\log(1+f)\}$ and take
+\[
+ b=\lceil 4\sqrt{T/s}\rceil,\quad
+ 4\le b\le5\sqrt{T/s}\le T/2 .
+\]
+Start each phase by partitioning the $v\ge b$ survivors into $b$ groups of nearly equal size. Present their indicator vectors in turn, one per round. On the first taste answer zero, delete that group and end the phase. If the learner never tastes, end the phase after all $b$ rounds. Deleted experts always vote zero subsequently.
+
+Each deletion removes at most $\lceil v/b\rceil\le2v/b$, leaving a survivor. If the count falls below $b$ after $k$ tastes, pad with zeros. Since $n(1-2/b)^k<b$ and $-\log(1-2/b)\le4/b$,
+\[
+ k\ge (b/4)\log(n/b)\ge bs/8 .
+\]
+Here $n/b\ge f/5$ and $(f/5)^2\ge1+f$. Otherwise the learner completes at least $\lfloor T/b\rfloor$ phases. Each completed phase costs one false positive or a missed positive for every final survivor. In either case choose any final survivor as the perfect expert. Its votes reproduce every tasted label, so by determinism this is a fixed realizable play with $\Omega(\sqrt{Ts})$ errors.
+\end{proof}
+
+\paragraph{How much does column capacity cost?}
+For a fixed horizon, the finite matrices of Section~\ref{sec_blocks} and the coordinate projections above give complementary lower bounds. Write $\mathcal A(T,r,D)$ for the classes admitting a $(T,r,D)$ allocation.
+
+\begin{corollary}[Sharp dependence on column capacity]\statementlabel{cor_sharp}
+For positive integers $T,r,D$,
+\[
+ \sup_{\HH\in\mathcal A(T,r,D)} M_{\HH}(T)
+ =\Theta_r\!\left(\min\{T,\sqrt{T\log(1+D)}\}\right).
+\]
+For $D\le T$ the lower bound holds even at Littlestone dimension two.
+\end{corollary}
+
+\begin{proof}
+The upper bound follows from Theorem~\ref{thm_local} and the bound $T$. For sufficiently large $D\le T$, use Lemma~\ref{lem_blocks} with $N=T$ and $u=(\log D)/128$. The column degrees are at most $2\lceil D^{1/8}\rceil\le D$, so assign all incidences to columns. Adding the zero row gives at least $\sqrt{Tu}/20$ mistakes by Section~\ref{sec_blocks}.
+
+For bounded $D\le T$, use the zero function and singletons. Repeat each of $q=\lfloor\sqrt T\rfloor$ distinct inputs $q$ times and pad to $T$ with a fresh input. The zero path incurs at least $q$ errors or leaves a singleton untested, in which case that target gives $q$ errors. In both constructions we can ensure dimension exactly two by adding a disjoint two-column block with all four labelings. Charge the two singleton incidences to their rows and the two incidences of the all-one row to their columns. This works even for $r=D=1$, and two distinct positives still identify the target.
+
+Finally, for $D>T$ use the $D$ coordinate projections. Every column has degree at most $D$, and $\log(1+D/\sqrt T)\ge\tfrac12\log(1+D)$. Theorem~\ref{thm_experts} gives the claimed bound since $D-1\ge T$.
+\end{proof}
+
+Here the class attaining the lower bound may depend on $T$ and $D$. Theorem~\ref{thm_spectrum} requires a single class to work at every sufficiently large horizon.
+
+\section{Relation to prior work}\label{sec_related}
+
+\paragraph{From endpoints to intermediate rates.}
+\citet{helmbold} introduced the asymmetric feedback model. \citet{raman} characterized randomized realizable rates through a width parameter. \citet{chase} gave deterministic bounds and exhibited the two endpoints for hard classes. Their Theorem~25, Lemmas~26--27 and Appendix~C.4 already use a matrix lower bound and a union of finite classes. We keep the idea of avoiding a small set of tasted columns. For a prescribed intermediate rate, the union needs an additional guarantee at horizons far below each block's own scale. Equation~\eqref{eq_rect} and Theorem~\ref{thm_local} supply that guarantee without a uniform degree bound. The restriction on pairs of columns gives the sharp dimension bound.
+
+\paragraph{Characterizations and models.}
+\citet[Theorem~10 and Corollary~19]{kosoy} gives an exact tree-based characterization of deterministic mistakes in an ambiguous feedback model that includes apple tasting. Computing which growth curves occur over fixed binary classes requires a realization argument. Our construction gives such classes without computing their tree ranks. In self-directed apple tasting \citep{devale}, the learner chooses the order, whereas here an adversary can cycle through the same columns. The question of which rates are possible also arises in universal learning \citep{bousquet}, where the guarantees depend on the data distribution. Our rates concern worst-case finite sequences.
+
+\section{Discussion}\label{sec_discussion}
+
+\paragraph{When is the allocation bound tight for a fixed class?}
+Corollary~\ref{cor_sharp} concerns the worst class at a given capacity. For a fixed class let $D_8(T)$ be the least positive $D$ admitting a $(T,8,D)$ allocation, or infinity if none exists. Whenever $T$ covers a whole $L$-by-$L$ block of row weight $w$, counting its incidences gives
+\[
+ Lw\le 8L+D_8(T)L,\qquad D_8(T)\ge w-8.
+\]
+For the class in Theorem~\ref{thm_spectrum}, take the block $N=T$. Since $L_T\le T$ and $w_T\ge e^{16u_T}$, the count and the upper bound in Section~\ref{sec_assembly} give $\log(1+D_8(T))=\Theta(g(T))$. Thus Theorem~\ref{thm_local} recovers the rate of this particular class.
+
+For the oscillating class, the horizon $V_j$ still covers the entire block at $N_j$. Hence $D_8(V_j)\ge w_{N_j}-8\to\infty$, although $M_{\HH}(V_j)=\Theta(\sqrt{V_j})$. A large capacity can reflect the cost of a block whose labels the learner can now afford to cache. This is why the proof of Theorem~\ref{thm_osc} removes the early blocks before applying the local bound.
+
+\paragraph{Which other curves occur?}
+Restarting gives the necessary condition $M_{\HH}(s+t)\le M_{\HH}(s)+M_{\HH}(t)$. Even for nondecreasing $g$, subadditivity of $f(T)=\sqrt{Tg(T)}$ leaves room beyond Theorem~\ref{thm_spectrum}. For example, set $a_0=2$, $a_{j+1}=a_j^2$ and $N_j=2^{a_{j+1}}$. Put $g(T)=2$ before $N_0$ and
+\[
+ g(T)=\min\{a_{j+1},a_j T/N_j\}
+ \qquad (N_j\le T<N_{j+1}).
+\]
+Each linear segment ends in a plateau at the starting value of the next segment. Thus $g$ is nondecreasing and $g(T)/T$ is nonincreasing. The latter implies $f(s+t)/(s+t)\le\min\{f(s)/s,f(t)/t\}$, hence subadditivity. We have $g(T)=O(\log T)$, but $g(N_j^2)/g(N_j)=a_j\to\infty$. Can one fixed class attain $\Theta(f(T))$ for this $g$?
+
+\paragraph{Construction cost.}
+Capacitated matching finds allocations in polynomial time on explicit finite graphs. Can one construct the blocks of Lemma~\ref{lem_blocks} in time polynomial in their size? The conditional averaging argument can enumerate exponentially many sets.
+
+\clearpage
+\section*{Impact Statement}
+Selective feedback arises when a decision determines whose outcomes are observed. A bound on total mistakes gives no guarantee across groups. Realizability also rules out systematic labeling errors.
+
+\section*{AI Disclosure Statement}
+OpenAI Codex was used to propose the research question, search and compare prior work, develop the mathematical arguments, write Lean proofs and numerical checks, draft and edit the paper, and produce the diagrams. Separate Codex contexts examined the statements and arguments and suggested the dimension-two refinement, the extension to infinite columns and the sharpness argument. Appendix~\ref{app_lean} specifies which results Lean checked. The numerical checks concern finite examples only.
+
+\bibliography{references}
+\clearpage
+\appendix
+
+\input{blocks}
+
+\section{Scope of the formal proofs}\label{app_lean}
+
+The supplementary Lean~4 project uses Mathlib. Its entry point \texttt{Research.lean} checks theorem types and prints their axiom dependencies. The relation \texttt{Tasting.Plays} supplies the learner with earlier inputs and either the observed label or an empty symbol. A strategy has no access to the target or the label of a skipped input.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}p{.17\textwidth}p{.39\textwidth}p{.37\textwidth}@{}}
+\toprule
+\textbf{Paper result} & \textbf{Lean declaration in \texttt{Tasting}} & \textbf{What the statement checks}\\
+\midrule
+Theorem~\ref{thm_local} & \raggedright\texttt{arbitrary\_potential\_bound}, \texttt{arbitrary\_rate} & The two mistake counts and the total bound for arbitrary positive sets.\\
+\addlinespace
+Section~\ref{sec_blocks} & \raggedright\texttt{block\_lower}, \texttt{finiteBlocks} & An avoidance argument against every learner and existence of blocks sufficient for the deterministic rate.\\
+\addlinespace
+Theorem~\ref{thm_spectrum} & \raggedright\texttt{square\_spectrum}, \texttt{square\_iff\_tenth} & The deterministic fixed-class rate and the equivalence of the two power conditions.\\
+\addlinespace
+Section~\ref{sec_model} & \raggedright\texttt{loglog\_rate}, \texttt{log\_power\_rate}, \texttt{log\_rate} & The double logarithm, powers of the logarithm and the upper endpoint.\\
+\addlinespace
+Corollary~\ref{cor_sharp} & \raggedright\texttt{bounded\_columns\_lower} & The large-$D$ block lower bound for $D\le T$, without the dimension restriction.\\
+\addlinespace
+Section~\ref{sec_discussion} & \raggedright\texttt{Sparse.square\_capacity} & The necessary inequality $w\le r+D$ for a whole square block.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\filbreak
+\begin{samepage}
+\paragraph{Local prediction.}
+The finite-column proof uses \texttt{potential\_bound} and \texttt{rate}. For arbitrary columns the formal proof keeps the target and one finite witness for each successful weight test on a realized play. Restricting the rows to this finite union preserves all predictions on the play. The learner uses the original matrix throughout. The verified false-positive constant is $4$. The sharper constant $3$ in the proof and the variant that sums all weights have paper proofs.
+\end{samepage}
+
+\paragraph{Finite blocks.}
+The formal construction samples a subset of the available columns and allows $u\le(\log N)/64$. The assembly needs a row of weight at least $w$ avoiding each small query set. Appendix~\ref{app_blocks} uses $u\le(\log N)/128$ and forbids repeated pairs during sequential sampling. The pair restriction controls the dimension and lets the randomized strategy identify the target from two distinct positives. The extra blocks in Section~\ref{sec_assembly} give a common dimension profile even for bounded $g$.
+
+\paragraph{Fixed-class quantifiers.}
+In \texttt{square\_spectrum} a single map from natural numbers to finite sets of natural numbers precedes the quantifier over all sufficiently large horizons. The upper strategy may depend on the horizon. The lower bound holds against every deterministic strategy. The proof invokes \texttt{logarithmic\_spectrum} after converting the power condition. The results on exact dimensions, randomization, oscillation and finite experts have paper proofs only.
+
+\paragraph{Capacity bounds.}
+For $128\le\log D$, $D\le T$ and $T\ge8\cdot24^8$, the formal lower bound constructs a matrix with column degrees at most $D$ forcing at least $\sqrt{T(\log D)/128}/20$ mistakes. This matrix can depend on $T,D$. The remaining cases of Corollary~\ref{cor_sharp} and the comparison of $D_8(T)$ along the two families use paper arguments.
+
+\paragraph{Reproduction.}
+From the unpacked supplement with Lean~4.36.0 available through Elan, run \texttt{lake exe cache get} followed by \texttt{lake build Research}. The project pins its Mathlib revision. The axiom lists for the main declarations contain only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+\end{document}

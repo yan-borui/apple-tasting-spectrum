@@ -1,0 +1,19 @@
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1.1cm,y=.64cm,font=\small]
+\node[ink,font=\small\bfseries] at (1.75,1.06) {Row capacity};
+\node[ink,font=\small\bfseries] at (6.7,1.06) {Column capacity};
+\foreach \j in {0,1,2,3}{
+  \node[teal,circle,fill=mist,inner sep=1.6pt] (a\j) at (.5+\j,0) {$h_{\the\numexpr\j+1\relax}$};
+  \node[ink,fill=pale,inner sep=1.7pt] (b\j) at (5.4+\j,-3) {$x_{\the\numexpr\j+2\relax}$};
+}
+\node[fill=pale,inner sep=1.7pt,text=ink] (x) at (2,-3) {$x_1$};
+\node[teal,circle,fill=mist,inner sep=1.6pt] (h) at (6.9,0) {$h_5$};
+\foreach \j in {0,1,2,3}{
+ \draw[-{Stealth[length=3.5pt]},teal,thick] (x) -- (a\j);
+ \draw[-{Stealth[length=3.5pt]},rust,thick,densely dashed] (h) -- (b\j);
+}
+\end{tikzpicture}
+\caption{A valid allocation with $r=D=1$. An edge represents a positive label. Arrows point to the endpoint that pays for it. Neither the maximum row degree nor the maximum column degree is one. The two stars can have arbitrarily many leaves without changing either capacity.}
+\label{fig_allocation}
+\end{figure}
